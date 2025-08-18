@@ -21,7 +21,7 @@ pipeline{
                     docker rm prometheus || true
                     docker run -d --name prometheus \
                         -p 9090:9090 \
-                        -v $WORKSPACE/prometheus.yml:/etc/prometheus/prometheus.yml \
+                        -v $WORKSPACE/prometheus:/etc/prometheus \
                         prom/prometheus
                     '''
             }
