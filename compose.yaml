@@ -20,6 +20,9 @@ services:
     environment:
       RABBITMQ_HOST: rabbitmq
 
+    networks:
+      - monitor-net
+
     
   consumer:
     build: ./Consumer
@@ -27,6 +30,47 @@ services:
       - rabbitmq
     environment:
       RABBITMQ_HOST: rabbitmq
+    networks:
+      - monitor-net
+
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
+    ports:
+      - "9090:9090"
+    networks:
+      - monitor-net
+
+
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      - GF_METRICS_ENABLED=true
+      - GF_METRICS_BASIC_AUTH_USERNAME=admin
+      - GF_METRICS_BASIC_AUTH_PASSWORD=admin
+
+    ports:
+      - "3000:3000"
+
+    networks:
+      - monitor-net
+    
+    depends_on:
+      - prometheus
+
+
+networks:
+  monitor-net:
+    driver: bridge
 
 
 
