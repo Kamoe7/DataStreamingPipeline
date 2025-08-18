@@ -21,9 +21,8 @@ pipeline{
                     docker rm prometheus || true
                     docker run -d --name prometheus \
                         -p 9090:9090 \
-                        -v /var/jenkins_home/workspace/DataStreamingPipeline/prometheus.yml:/prometheus.yml \
-                        prom/prometheus \
-                        --config.file=/prometheus.yml
+                        -v /var/jenkins_home/workspace/DataStreamingPipeline/prometheus.yml:/etc/prometheus/prometheus.yml \
+                        prom/prometheus
 
                     '''
             }
