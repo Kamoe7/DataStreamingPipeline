@@ -39,9 +39,10 @@ services:
     container_name: prometheus
     # volumes:
     #    - /var/jenkins_home/workspace/DataStreamingPipeline/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-    configs:
-      - source: prometheus_config
-        target: /etc/prometheus/prometheus.yml
+    volumes:
+      - prometheus_data:/prometheus
+      - ./entrypoint.sh:/entrypoint.sh
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     
     ports:
       - "9090:9090"
@@ -74,18 +75,4 @@ services:
 networks:
   monitor-net:
     driver: bridge
-
-
-configs:
-  prometheus_config:
-    content: |
-      global:
-        scrape_interval: 15s
-      scrape_configs:
-        - job_name: 'producer'
-          static_configs:
-            - targets: ['producer:8000']
-        - job_name: 'rabbitmq'
-          static_configs:
-            - targets: ['rabbitmq:15672'] 
 
