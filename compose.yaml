@@ -1,4 +1,4 @@
-version: '3'
+
 
 services:
   rabbitmq:
@@ -37,13 +37,20 @@ services:
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
-    volumes:
-       - /var/jenkins_home/workspace/DataStreamingPipeline/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    # volumes:
+    #    - /var/jenkins_home/workspace/DataStreamingPipeline/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    configs:
+      - source: prometheus_config
+        target: /etc/prometheus/prometheus.yml
+    
     ports:
       - "9090:9090"
     networks:
       - monitor-net
 
+    depends_on:
+      - producer
+      - rabbitmq
 
 
   grafana:
@@ -69,5 +76,16 @@ networks:
     driver: bridge
 
 
-
+configs:
+  prometheus_config:
+    content: |
+      global:
+        scrape_interval: 15s
+      scrape_configs:
+        - job_name: 'producer'
+          static_configs:
+            - targets: ['producer:8000']
+        - job_name: 'rabbitmq'
+          static_configs:
+            - targets: ['rabbitmq:15672'] 
 
