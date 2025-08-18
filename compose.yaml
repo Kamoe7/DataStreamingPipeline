@@ -31,22 +31,18 @@ services:
       - monitor-net
 
   prometheus:
-    image: prom/prometheus:latest
-    container_name: prometheus
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-    ports:
-      - "9090:9090"
-    networks:
-      - monitor-net
-    depends_on:
-      - producer
-      - rabbitmq
+      image: prom/prometheus:latest
+      container_name: prometheus
+      volumes:
+        - prometheus-config:/etc/prometheus/
+        - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      ports:
+        - "9090:9090"
+      networks:
+        - monitor-net
+      depends_on:
+        - producer
+        - rabbitmq
 
   grafana:
     image: grafana/grafana:latest
@@ -65,3 +61,7 @@ services:
 networks:
   monitor-net:
     driver: bridge
+
+
+volumes:
+  prometheus-config:
