@@ -12,7 +12,7 @@ services:
 
     
   producer:
-    build: ./producer
+    build: ./Producer
     ports: 
       - "8000:8000"     
     depends_on:
@@ -22,7 +22,7 @@ services:
 
     
   consumer:
-    build: ./consumer
+    build: ./Consumer
     depends_on:
       - rabbitmq
     environment:
